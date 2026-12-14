@@ -1,11 +1,12 @@
+import os
 import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
-TOKEN = "9195832573:AAGVf8opI6PFc43Jfxmu9lWDdVK8OafVWcE"
-ADMINID = 712900929
+TOKEN = os.getenv("TOKEN")
+ADMINID = int(os.getenv("ADMINID", "712900929"))
 RATE = 0.10
-MASTERCARD = "5213720466358905"
-CARDHOLDER = "MASHAAN"
+MASTERCARD = os.getenv("MASTERCARD")
+CARDHOLDER = os.getenv("CARDHOLDER")
 stores = {1: {"name": "متجر النور", "products": [{"id": 1, "name": "ساعة ذكية", "price": 12, "desc": "ساعة ذكية"}, {"id": 2, "name": "سماعات", "price": 8, "desc": "سماعات بلوتوث"}]}, 2: {"name": "متجر بغداد", "products": [{"id": 3, "name": "تيشيرت", "price": 10, "desc": "تيشيرت قطن"}]}}
 debts = {}
 async def safeEdit(q, t, m=None):
@@ -78,7 +79,7 @@ async def btn(u: Update, c: ContextTypes.DEFAULT_TYPE):
         await q.message.reply_text(pr["name"] + " - " + str(pr["price"]) + "$ - اختار الدفع:", reply_markup=InlineKeyboardMarkup(kb)); return
     if d == "pay:master":
         sid, pid = c.user_data.get("po", (0, 0)); pr = next(p for p in stores[sid]["products"] if p["id"] == pid)
-        msg = "الدفع بالماستر - المبلغ: " + str(pr["price"]) + "$ - البطاقة: " + MASTERCARD + " - الاسم: " + CARDHOLDER + " - حول وبعث سكرين"
+        msg = "الدفع بالماستر - المبلغ: " + str(pr["price"]) + "$ - البطاقة: " + str(MASTERCARD) + " - الاسم: " + str(CARDHOLDER) + " - حول وبعث سكرين"
         await q.message.reply_text(msg); c.user_data["wr"] = True; c.user_data["wri"] = (sid, pid); return
     if d == "pay:cash":
         sid, pid = c.user_data.get("po", (0, 0)); pr = next(p for p in stores[sid]["products"] if p["id"] == pid); com = round(pr["price"] * RATE, 2)
